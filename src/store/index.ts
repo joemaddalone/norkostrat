@@ -1,4 +1,4 @@
-export { type KVStore } from "../types/index.js";
+export type { KVStore } from "../types/index.js";
 export { MemoryStore } from "./MemoryStore.js";
 import { MemoryStore } from "./MemoryStore.js";
 

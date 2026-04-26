@@ -1,31 +1,42 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // PIPELINE RUNNER
-// Wires a declarative Pipeline definition to the bus/store/LLM.
+// Wires a declarative Pipeline definition to the bus/store.
 // Manages lifecycle (start/stop) and job submission.
 // ─────────────────────────────────────────────────────────────────────────────
 
 import { v4 as uuidv4 } from "uuid";
 import { config } from "../config.js";
-import type { EventBus, KVStore, LLMClient, Pipeline } from "../types/index.js";
-import { AgentRunner } from "../agent/AgentRunner.js";
+import type { EventBus, KVStore, Pipeline } from "../types/index.js";
+import { NodeRunner } from "../node/NodeRunner.js";
+
+/** Resolve pipeline config with global defaults as fallback. */
+function resolveConfig(pipeline: Pipeline) {
+  const p = pipeline.config ?? {};
+  return {
+    maxRetries: p.maxRetries ?? config.MAX_RETRIES,
+    retryBaseMs: p.retryBaseMs ?? config.RETRY_BASE_MS,
+    outputDir: p.outputDir ?? config.OUTPUT_DIR,
+    pipelineTimeoutMs: p.pipelineTimeoutMs ?? config.PIPELINE_TIMEOUT_MS,
+  };
+}
 
 /**
- * Runs a declarative pipeline: wires agents to topics, manages lifecycle,
+ * Runs a declarative pipeline: wires nodes to topics, manages lifecycle,
  * submits jobs, and waits for completion.
  */
 export class PipelineRunner {
   private pipeline: Pipeline;
   private bus: EventBus;
   private store: KVStore;
-  private llm?: LLMClient;
-  private runners: AgentRunner[] = [];
+  private cfg: ReturnType<typeof resolveConfig>;
+  private runners: NodeRunner[] = [];
   private started = false;
 
-  constructor(pipeline: Pipeline, bus: EventBus, store: KVStore, llm?: LLMClient) {
+  constructor(pipeline: Pipeline, bus: EventBus, store: KVStore) {
     this.pipeline = pipeline;
     this.bus = bus;
     this.store = store;
-    this.llm = llm;
+    this.cfg = resolveConfig(pipeline);
   }
 
   /**
@@ -36,7 +47,7 @@ export class PipelineRunner {
     this.started = true;
 
     for (const step of this.pipeline.steps) {
-      const runner = new AgentRunner(step.agent, this.bus, this.store, this.llm);
+      const runner = new NodeRunner(step.node, this.bus, this.store, this.cfg);
       await runner.start();
       this.runners.push(runner);
     }
@@ -56,22 +67,20 @@ export class PipelineRunner {
    * Creates a UUID, seeds the store, publishes to the start topic,
    * and waits for the "published" event (or timeout).
    */
-  async submitJob(rawTopic: string): Promise<void> {
+  async submitJob(rawTopic: string): Promise<string> {
     const id = uuidv4();
 
     console.log(`\n${"─".repeat(60)}`);
     console.log(`  Job  →  ${rawTopic}`);
     console.log(`  ID   →  ${id}`);
-    console.log(`  LLM  →  ${config.LLM_MODEL} @ ${config.LLM_BASE_URL}`);
     console.log(`${"─".repeat(60)}\n`);
 
     // Seed the store
     const seedData = this.pipeline.seedFn(id, rawTopic);
-    await this.store.set(id, seedData);
+    this.store.set(id, seedData);
     console.log(`[pipeline] 📦  store seeded  (job ${id})`);
 
     // Set up timeout
-    const PIPELINE_TIMEOUT_MS = config.PIPELINE_TIMEOUT_MS;
     const keepAlive = setInterval(() => {}, 5_000);
 
     const timeoutHandle = setTimeout(() => {
@@ -79,9 +88,9 @@ export class PipelineRunner {
       console.error(
         "\n❌  PIPELINE TIMEOUT — no \"published\" event after 20 minutes.",
       );
-      console.error("    Check agent logs above for last successful step.");
+      console.error("    Check node logs above for last successful step.");
       process.exit(2);
-    }, PIPELINE_TIMEOUT_MS);
+    }, this.cfg.pipelineTimeoutMs);
     if (timeoutHandle.unref) timeoutHandle.unref();
 
     // Listen for the final topic (last step's output)
@@ -95,7 +104,6 @@ export class PipelineRunner {
       console.log("🎉  PIPELINE COMPLETE!");
       console.log(`    Job ID : ${id}`);
       console.log(`    Topic  : ${rawTopic}`);
-      console.log(`    Output : ${config.OUTPUT_DIR}/`);
       console.log(`${"=".repeat(60)}\n`);
       setTimeout(() => process.exit(0), 500);
     });
@@ -103,5 +111,6 @@ export class PipelineRunner {
     // Kick off the pipeline
     await this.bus.publish(this.pipeline.startTopic, { id }, "pipeline");
     console.log(`[pipeline] 🚀  fired "${this.pipeline.startTopic}"  (job ${id})\n`);
+    return id;
   }
 }

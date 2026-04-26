@@ -1,4 +1,4 @@
-export { type EventBus, type EventHandler, type Topic } from "../types/index.js";
+export type { EventBus, EventHandler, Topic } from "../types/index.js";
 export { MemoryBus } from "./MemoryBus.js";
 import { MemoryBus } from "./MemoryBus.js";
 
