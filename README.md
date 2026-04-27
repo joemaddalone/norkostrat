@@ -1,15 +1,15 @@
-# NORKA — Node Orchestration Engine
+# NORKOSTRAT — Node Orchestration Engine
 
 A generic, pluggable multi-node pipeline system built on event-driven architecture. Define nodes as plain objects, wire them with topics, and run declarative pipelines. No Redis. No Docker. No external message broker.
 
 ## Getting Started
 
 ```bash
-npm install norka
+npm install norkostrat
 ```
 
 ```typescript
-import { PipelineRunner, createBus, createStore, type Pipeline, type Node } from "norka";
+import { PipelineRunner, createBus, createStore, type Pipeline, type Node } from "norkostrat";
 
 // 1. Define your nodes
 const uppercaseNode: Node<string, string> = {
@@ -64,7 +64,7 @@ Nodes process data, update the shared store, and publish results to the next top
 ## Adding a Node
 
 ```typescript
-import { Node, NodeContext, NodeResult } from "norka";
+import { Node, NodeContext, NodeResult } from "norkostrat";
 
 const myNode: Node = {
   name: "myNode",

@@ -1,11 +1,11 @@
 {
-  "name": "norka",
+  "name": "norkostrat",
   "version": "1.0.0",
   "description": "Build Your Own Pipeline",
-  "homepage": "https://github.com/joemaddalone/norka#readme",
+  "homepage": "https://github.com/joemaddalone/norkostrat#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/joemaddalone/norka.git"
+    "url": "git+https://github.com/joemaddalone/norkostrat.git"
   },
   "license": "MIT",
   "author": "Joe Maddalone",
