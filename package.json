@@ -1,6 +1,6 @@
 {
   "name": "norkostrat",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "Build Your Own Pipeline",
   "homepage": "https://github.com/joemaddalone/norkostrat#readme",
   "repository": {
@@ -19,11 +19,15 @@
       "types": "./dist/index.d.ts"
     }
   },
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "build": "tsc",
     "lint": "biome check",
     "lint:fix": "biome check --fix",
-    "test": "bun test"
+    "test": "bun test",
+    "prepack": "tsc"
   },
   "dependencies": {
     "uuid": "^11.0.5"
