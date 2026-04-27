@@ -18,6 +18,7 @@ import type {
   EventBus,
   Envelope,
   KVStore,
+  Topic,
 } from "../types/index.js";
 
 /**
@@ -32,21 +33,20 @@ export class NodeRunner {
     private bus: EventBus,
     private store: KVStore,
     private cfg: { maxRetries: number; retryBaseMs: number },
+    private inputTopic: Topic,
+    private outputTopic: Topic,
   ) {}
 
-  /** Start the runner — subscribe to all input topics. */
+  /** Start the runner — subscribe to the assigned input topic. */
   async start(): Promise<void> {
     registerShutdownOnce();
-    for (const topic of this.node.inputTopics) {
-      this.bus.subscribe(topic, this.handler);
-      console.log(`[${this.node.name}] 🟢  listening on  "${topic}"`);
-    }
+    this.bus.subscribe(this.inputTopic, this.handler);
+    console.log(`[${this.node.name}] 🟢  listening on  "${this.inputTopic}"`);
   }
 
-  /** Stop the runner — unsubscribe from all input topics. */
+  /** Stop the runner — unsubscribe from the assigned input topic. */
   async stop(): Promise<void> {
-    for (const topic of this.node.inputTopics)
-      this.bus.unsubscribe(topic, this.handler);
+    this.bus.unsubscribe(this.inputTopic, this.handler);
     console.log(`[${this.node.name}] 🔴  stopping`);
   }
 
@@ -90,7 +90,7 @@ export class NodeRunner {
     if (!result) return;
 
     const patch = result.patch ?? (result as unknown as Record<string, unknown>);
-    const publishTo = result.publishTo ?? this.node.outputTopic;
+    const publishTo = result.publishTo ?? this.outputTopic;
 
     this.store.update(jobId, {
       ...patch,

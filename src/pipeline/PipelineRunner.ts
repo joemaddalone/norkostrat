@@ -47,7 +47,14 @@ export class PipelineRunner {
     this.started = true;
 
     for (const step of this.pipeline.steps) {
-      const runner = new NodeRunner(step.node, this.bus, this.store, this.cfg);
+      const runner = new NodeRunner(
+        step.node,
+        this.bus,
+        this.store,
+        this.cfg,
+        step.inputTopic,
+        step.outputTopic,
+      );
       await runner.start();
       this.runners.push(runner);
     }

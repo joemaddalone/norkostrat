@@ -23,8 +23,6 @@ describe("PipelineRunner resolves config", () => {
 
     const node: Node = {
       name: "configNode",
-      inputTopics: ["cfg.start"],
-      outputTopic: "cfg.done",
       async process() {
         return { patch: {} };
       },
@@ -58,8 +56,6 @@ describe("PipelineRunner resolves config", () => {
 
     const node: Node = {
       name: "defaultNode",
-      inputTopics: ["def.start"],
-      outputTopic: "def.done",
       async process() {
         return { patch: {} };
       },
@@ -86,8 +82,6 @@ describe("PipelineRunner resolves config", () => {
 
     const node: Node = {
       name: "partialNode",
-      inputTopics: ["partial.start"],
-      outputTopic: "partial.done",
       async process() {
         return { patch: {} };
       },

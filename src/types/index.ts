@@ -112,16 +112,13 @@ export interface NodeResult<T = unknown> {
 
 /**
  * Node interface — plain objects implement this. No inheritance.
+ * Nodes are topic-agnostic; the pipeline wires them to topics.
  * TInput: shape of data passed to process() (from store)
  * TOutput: shape of data returned by process()
  */
 export interface Node<TInput = unknown, TOutput = unknown> {
   /** Unique node name, used in logging */
   name: string;
-  /** Topics this node listens on */
-  inputTopics: Topic[];
-  /** Default topic to publish results to */
-  outputTopic: Topic;
   /**
    * Process input data and return a result.
    * @param input - The full store record for this job

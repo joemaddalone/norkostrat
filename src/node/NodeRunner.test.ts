@@ -14,8 +14,6 @@ describe("NodeRunner", () => {
 
     const testNode: Node = {
       name: "testNode",
-      inputTopics: ["test.input"],
-      outputTopic: "test.output",
       async process(content) {
         const input = (content as any).input as string;
         return { patch: { processed: input.toUpperCase() } };
@@ -25,7 +23,7 @@ describe("NodeRunner", () => {
     const runner = new NodeRunner(testNode, bus, store, {
       maxRetries: 2,
       retryBaseMs: 100,
-    });
+    }, "test.input", "test.output");
 
     await runner.start();
 
@@ -66,8 +64,6 @@ describe("NodeRunner", () => {
 
     const testNode: Node = {
       name: "missingNode",
-      inputTopics: ["missing.input"],
-      outputTopic: "missing.output",
       async process() {
         return { patch: {} };
       },
@@ -76,7 +72,7 @@ describe("NodeRunner", () => {
     const runner = new NodeRunner(testNode, bus, store, {
       maxRetries: 2,
       retryBaseMs: 100,
-    });
+    }, "missing.input", "missing.output");
 
     await runner.start();
 
@@ -99,15 +95,13 @@ describe("NodeRunner", () => {
 
     const testNode: Node = {
       name: "stopNode",
-      inputTopics: ["stop.input"],
-      outputTopic: "stop.output",
       process: async () => { return { patch: {} }; }
     };
 
     const runner = new NodeRunner(testNode, bus, store, {
       maxRetries: 2,
       retryBaseMs: 100,
-    });
+    }, "stop.input", "stop.output");
 
     await runner.start();
 

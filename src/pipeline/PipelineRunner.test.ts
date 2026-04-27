@@ -14,8 +14,6 @@ describe("PipelineRunner", () => {
 
     const step1Node: Node<string, string> = {
       name: "step1",
-      inputTopics: ["pipeline.start"],
-      outputTopic: "step1.done",
       async process(content) {
         const input = (content as any).input as string;
         return { patch: { step1Result: input.toUpperCase() } };
@@ -24,8 +22,6 @@ describe("PipelineRunner", () => {
 
     const step2Node: Node<Record<string, unknown>, void> = {
       name: "step2",
-      inputTopics: ["step1.done"],
-      outputTopic: "pipeline.done",
       async process(content) {
         const step1Result = (content as any).step1Result as string;
         return { patch: { step2Result: `${step1Result}!` } };
@@ -65,8 +61,6 @@ describe("PipelineRunner", () => {
 
     const node: Node = {
       name: "configNode",
-      inputTopics: ["cfg.start"],
-      outputTopic: "cfg.done",
       async process() {
         return { patch: {} };
       },
@@ -100,8 +94,6 @@ describe("PipelineRunner", () => {
 
     const node: Node = {
       name: "defaultConfigNode",
-      inputTopics: ["def.start"],
-      outputTopic: "def.done",
       async process() {
         return { patch: {} };
       },

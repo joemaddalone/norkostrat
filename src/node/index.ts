@@ -1,4 +1,4 @@
-import type { Node, EventBus, KVStore } from "../types/index.js";
+import type { Node, EventBus, KVStore, Topic } from "../types/index.js";
 import { NodeRunner as _NodeRunner } from "./NodeRunner.js";
 
 /**
@@ -10,8 +10,10 @@ export function createRunner(
   bus: EventBus,
   store: KVStore,
   cfg: { maxRetries: number; retryBaseMs: number },
+  inputTopic: Topic,
+  outputTopic: Topic,
 ): _NodeRunner {
-  return new _NodeRunner(node, bus, store, cfg);
+  return new _NodeRunner(node, bus, store, cfg, inputTopic, outputTopic);
 }
 
 // Re-exports for consumers

@@ -11,11 +11,9 @@ npm install norkostrat
 ```typescript
 import { PipelineRunner, createBus, createStore, type Pipeline, type Node } from "norkostrat";
 
-// 1. Define your nodes
+// 1. Define your nodes (topic-agnostic — no inputTopics or outputTopic)
 const uppercaseNode: Node<string, string> = {
   name: "uppercase",
-  inputTopics: ["input"],
-  outputTopic: "uppercase.done",
   async process(input) {
     return { patch: { result: input.toUpperCase() } };
   },
@@ -23,15 +21,13 @@ const uppercaseNode: Node<string, string> = {
 
 const logNode: Node<Record<string, unknown>, void> = {
   name: "log",
-  inputTopics: ["uppercase.done"],
-  outputTopic: "pipeline.done",
   async process(content) {
     console.log("Result:", (content as any).result);
     return {};
   },
 };
 
-// 2. Define your pipeline
+// 2. Define your pipeline — topics are wired here
 const pipeline: Pipeline = {
   name: "example",
   startTopic: "input",
@@ -63,16 +59,17 @@ Nodes process data, update the shared store, and publish results to the next top
 
 ## Adding a Node
 
+Nodes are plain, topic-agnostic objects. The pipeline definition wires them to topics.
+
 ```typescript
 import { Node, NodeContext, NodeResult } from "norkostrat";
 
 const myNode: Node = {
   name: "myNode",
-  inputTopics: ["my.topic.start"],
-  outputTopic: "my.topic.done",
   async process(content: Record<string, unknown>, ctx: NodeContext): Promise<NodeResult> {
     const store = ctx.store;  // KV store
     const bus = ctx.bus;      // event bus
+    const topic = ctx.incomingTopic; // which topic triggered this
     return { patch: { result: "done" } };
   },
 };
@@ -80,13 +77,11 @@ const myNode: Node = {
 
 ## Node Contract
 
-Every node is a plain object implementing:
+Nodes are topic-agnostic — they have no knowledge of which topics they're connected to. Wiring is defined entirely in the pipeline:
 
 ```typescript
 interface Node {
   name: string;
-  inputTopics: string[];
-  outputTopic: string;
   process(input, ctx): Promise<NodeResult>;
 }
 
@@ -94,13 +89,19 @@ interface NodeContext {
   store: KVStore;
   bus: EventBus;
   jobId: string;
-  incomingTopic: string;
+  incomingTopic: string;  // the topic that triggered this node
   attempt: number;
 }
 
 interface NodeResult {
   patch?: Record<string, unknown>;
-  publishTo?: string;
+  publishTo?: string;     // override the pipeline's outputTopic
+}
+
+interface PipelineStep {
+  node: Node;
+  inputTopic: string;     // topic this step reads from
+  outputTopic: string;    // topic this step writes to
 }
 ```
 
@@ -139,7 +140,7 @@ Fallback defaults:
 | `PipelineRunner` | class | Wire a pipeline definition to bus/store, manage lifecycle |
 | `Pipeline` | interface | Pipeline definition (name, steps, startTopic, seedFn, config) |
 | `PipelineConfig` | interface | Pipeline-level settings (maxRetries, retryBaseMs, etc.) |
-| `Node` | interface | Node contract (name, inputTopics, outputTopic, process) |
+| `Node` | interface | Node contract (name, process) — topics are defined in the pipeline |
 | `NodeContext` | interface | Context passed to node.process() |
 | `NodeResult` | interface | Return value from node.process() |
 | `config` | object | Fallback defaults |
