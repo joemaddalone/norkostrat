@@ -1,17 +1,15 @@
-# byop — Multi-Node Pipeline System
+# NORKA — Node Orchestration Engine
 
 A generic, pluggable multi-node pipeline system built on event-driven architecture. Define nodes as plain objects, wire them with topics, and run declarative pipelines. No Redis. No Docker. No external message broker.
-
-BYOP — Bring Your Own Pipeline.
 
 ## Getting Started
 
 ```bash
-npm install byop
+npm install norka
 ```
 
 ```typescript
-import { PipelineRunner, createBus, createStore, type Pipeline, type Node } from "byop";
+import { PipelineRunner, createBus, createStore, type Pipeline, type Node } from "norka";
 
 // 1. Define your nodes
 const uppercaseNode: Node<string, string> = {
@@ -66,7 +64,7 @@ Nodes process data, update the shared store, and publish results to the next top
 ## Adding a Node
 
 ```typescript
-import { Node, NodeContext, NodeResult } from "byop";
+import { Node, NodeContext, NodeResult } from "norka";
 
 const myNode: Node = {
   name: "myNode",

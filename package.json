@@ -1,11 +1,11 @@
 {
-  "name": "@joemaddalone/byop",
+  "name": "norka",
   "version": "1.0.0",
   "description": "Build Your Own Pipeline",
-  "homepage": "https://github.com/joemaddalone/byop#readme",
+  "homepage": "https://github.com/joemaddalone/norka#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/joemaddalone/byop.git"
+    "url": "git+https://github.com/joemaddalone/norka.git"
   },
   "license": "MIT",
   "author": "Joe Maddalone",
