@@ -95,20 +95,19 @@ export interface NodeContext {
   jobId: string;
   incomingTopic: Topic;
   attempt: number;
+  /** The full store record for this job, pre-fetched by the runner. */
+  record: Record<string, unknown>;
 }
 
 /**
  * Result returned by a node's process() method.
  * - patch: data to merge into the store (optional — if omitted,
  *   the return value itself is used as the patch)
- * - publishTo: override the default output topic (optional, deprecated — use nextTopic)
  * - nextTopic: dynamically choose the output topic at runtime (overrides outputTopic)
  * - data: the return value (for internal use, not stored)
  */
 export interface NodeResult<T = unknown> {
   patch?: Record<string, unknown>;
-  /** @deprecated Use nextTopic instead */
-  publishTo?: Topic;
   /** Dynamically choose the output topic at runtime. Overrides the step's outputTopic. */
   nextTopic?: Topic;
   data?: T;
@@ -123,6 +122,14 @@ export interface NodeResult<T = unknown> {
 export interface Node<TInput = unknown, TOutput = unknown> {
   /** Unique node name, used in logging */
   name: string;
+  /**
+   * Topics this node listens on. When provided, the runner subscribes
+   * the same node to all of them (useful for nodes that receive from
+   * multiple sources, e.g. a generate node that accepts both
+   * "promptZero.done" and "promptWriter.done").
+   * Falls back to the step's inputTopic when omitted.
+   */
+  inputTopics?: Topic[];
   /**
    * Process input data and return a result.
    * @param input - The full store record for this job
@@ -141,7 +148,7 @@ export interface Node<TInput = unknown, TOutput = unknown> {
 export interface PipelineStep {
   /** The node instance for this step */
   node: Node;
-  /** Topic this step reads from */
+  /** Topic this step reads from (used as outputTopic fallback for multi-topic nodes) */
   inputTopic: Topic;
   /** Topic this step writes to */
   outputTopic: Topic;

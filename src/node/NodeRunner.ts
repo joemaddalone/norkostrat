@@ -37,16 +37,23 @@ export class NodeRunner {
     private outputTopic: Topic,
   ) {}
 
-  /** Start the runner — subscribe to the assigned input topic. */
+  /** Start the runner — subscribe to the assigned input topic(s). */
   async start(): Promise<void> {
     registerShutdownOnce();
-    this.bus.subscribe(this.inputTopic, this.handler);
-    console.log(`[${this.node.name}] 🟢  listening on  "${this.inputTopic}"`);
+    // Multi-topic nodes: subscribe to all declared topics
+    const topics = this.node.inputTopics ?? [this.inputTopic];
+    for (const topic of topics) {
+      this.bus.subscribe(topic, this.handler);
+      console.log(`[${this.node.name}] 🟢  listening on  "${topic}"`);
+    }
   }
 
-  /** Stop the runner — unsubscribe from the assigned input topic. */
+  /** Stop the runner — unsubscribe from all assigned input topics. */
   async stop(): Promise<void> {
-    this.bus.unsubscribe(this.inputTopic, this.handler);
+    const topics = this.node.inputTopics ?? [this.inputTopic];
+    for (const topic of topics) {
+      this.bus.unsubscribe(topic, this.handler);
+    }
     console.log(`[${this.node.name}] 🔴  stopping`);
   }
 
@@ -76,6 +83,7 @@ export class NodeRunner {
       jobId,
       incomingTopic,
       attempt: 0,
+      record: content,
     };
 
     const result = await withRetry(
@@ -91,8 +99,8 @@ export class NodeRunner {
 
     const patch = result.patch ?? (result as unknown as Record<string, unknown>);
 
-    // Determine output topic: nextTopic (preferred) → publishTo (deprecated) → hardcoded outputTopic
-    const publishTo = result.nextTopic ?? result.publishTo ?? this.outputTopic;
+    // Determine output topic: nextTopic overrides the step's outputTopic
+    const publishTo = result.nextTopic ?? this.outputTopic;
 
     this.store.update(jobId, {
       ...patch,

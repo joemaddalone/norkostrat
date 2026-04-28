@@ -25,5 +25,8 @@ export { createStore } from "../store/index.js";
 // Runner
 export { PipelineRunner } from "../pipeline/PipelineRunner.js";
 
+// Fluent builder
+export { pipeline } from "../pipeline/Builder.js";
+
 // Defaults (fallback — override via Pipeline.config)
 export { config } from "../config.js";

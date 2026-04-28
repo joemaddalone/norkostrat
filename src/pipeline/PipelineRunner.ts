@@ -73,8 +73,11 @@ export class PipelineRunner {
    * Submit a job to the pipeline.
    * Creates a UUID, seeds the store, publishes to the start topic,
    * and waits for the "published" event (or timeout).
+   * @param rawTopic - The topic to publish the job to.
+   * @param seedData - Optional seed data. When provided, overrides seedFn
+   *   (useful for resume scenarios where you need control over initial state).
    */
-  async submitJob(rawTopic: string): Promise<string> {
+  async submitJob(rawTopic: string, seedData?: Record<string, unknown>): Promise<string> {
     const id = uuidv4();
 
     console.log(`\n${"─".repeat(60)}`);
@@ -82,9 +85,9 @@ export class PipelineRunner {
     console.log(`  ID   →  ${id}`);
     console.log(`${"─".repeat(60)}\n`);
 
-    // Seed the store
-    const seedData = this.pipeline.seedFn(id, rawTopic);
-    this.store.set(id, seedData);
+    // Seed the store — use provided seedData or call seedFn
+    const data = seedData ?? this.pipeline.seedFn(id, rawTopic);
+    this.store.set(id, data);
     console.log(`[pipeline] 📦  store seeded  (job ${id})`);
 
     // Set up timeout

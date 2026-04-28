@@ -115,4 +115,36 @@ describe("PipelineRunner", () => {
     bus.disconnect();
     store.disconnect();
   });
+
+  it("accepts custom seedData for resume scenarios", async () => {
+    const bus = createBus();
+    const store = createStore();
+
+    const node: Node = {
+      name: "resumeNode",
+      async process(content) {
+        // Should see the custom seed data, not what seedFn would produce
+        expect((content as any).customField).toBe("resume-value");
+        return { patch: {} };
+      },
+    };
+
+    const pipeline: Pipeline = {
+      name: "resume-test",
+      startTopic: "resume.start",
+      seedFn: (id) => ({ id, seedFnField: "should-not-appear" }),
+      steps: [{ node, inputTopic: "resume.start", outputTopic: "resume.done" }],
+    };
+
+    const runner = new PipelineRunner(pipeline, bus, store);
+    await runner.start();
+
+    // Pass custom seed data — should override seedFn
+    await runner.submitJob("resume.topic", { customField: "resume-value" });
+    await tick();
+
+    await runner.stop();
+    bus.disconnect();
+    store.disconnect();
+  });
 });
