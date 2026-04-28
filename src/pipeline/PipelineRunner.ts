@@ -103,21 +103,6 @@ export class PipelineRunner {
     }, this.cfg.pipelineTimeoutMs);
     if (timeoutHandle.unref) timeoutHandle.unref();
 
-    // Listen for the final topic (last step's output)
-    const finalTopic = this.pipeline.steps[this.pipeline.steps.length - 1].outputTopic;
-    await this.bus.subscribe(finalTopic, async (envelope) => {
-      const p = envelope.payload as { id?: string };
-      if (p.id !== id) return;
-      clearInterval(keepAlive);
-      clearTimeout(timeoutHandle);
-      console.log(`\n${"=".repeat(60)}`);
-      console.log("🎉  PIPELINE COMPLETE!");
-      console.log(`    Job ID : ${id}`);
-      console.log(`    Topic  : ${rawTopic}`);
-      console.log(`${"=".repeat(60)}\n`);
-      setTimeout(() => process.exit(0), 500);
-    });
-
     // Kick off the pipeline
     await this.bus.publish(this.pipeline.startTopic, { id }, "pipeline");
     console.log(`[pipeline] 🚀  fired "${this.pipeline.startTopic}"  (job ${id})\n`);
