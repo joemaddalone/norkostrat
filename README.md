@@ -95,7 +95,7 @@ interface NodeContext {
 
 interface NodeResult {
   patch?: Record<string, unknown>;
-  publishTo?: string;     // override the pipeline's outputTopic
+  nextTopic?: Topic;
 }
 
 interface PipelineStep {

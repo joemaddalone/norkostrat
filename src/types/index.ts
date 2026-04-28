@@ -101,12 +101,16 @@ export interface NodeContext {
  * Result returned by a node's process() method.
  * - patch: data to merge into the store (optional — if omitted,
  *   the return value itself is used as the patch)
- * - publishTo: override the default output topic (optional)
+ * - publishTo: override the default output topic (optional, deprecated — use nextTopic)
+ * - nextTopic: dynamically choose the output topic at runtime (overrides outputTopic)
  * - data: the return value (for internal use, not stored)
  */
 export interface NodeResult<T = unknown> {
   patch?: Record<string, unknown>;
+  /** @deprecated Use nextTopic instead */
   publishTo?: Topic;
+  /** Dynamically choose the output topic at runtime. Overrides the step's outputTopic. */
+  nextTopic?: Topic;
   data?: T;
 }
 

@@ -90,7 +90,9 @@ export class NodeRunner {
     if (!result) return;
 
     const patch = result.patch ?? (result as unknown as Record<string, unknown>);
-    const publishTo = result.publishTo ?? this.outputTopic;
+
+    // Determine output topic: nextTopic (preferred) → publishTo (deprecated) → hardcoded outputTopic
+    const publishTo = result.nextTopic ?? result.publishTo ?? this.outputTopic;
 
     this.store.update(jobId, {
       ...patch,
